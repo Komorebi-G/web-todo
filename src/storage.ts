@@ -1,6 +1,7 @@
 import type { Todo } from './todo';
 
-export const storageKey = 'web-w07-todos';
+export const storageKey = 'todos';
+export const legacyStorageKey = 'web-w07-todos';
 
 type SavedItem = { id: number | string; text: string; completed: boolean };
 type LoadResult = { todos: Todo[]; notice: string; migrated: boolean };
@@ -55,9 +56,16 @@ function restoreItems(valid: SavedItem[]) {
   return { todos, migrated, duplicate };
 }
 
-export function loadTodos(storage: Storage): LoadResult {
+function readSaved(storage?: Storage) {
+  // 此函数在 loadTodos 的 try 内调用，包含 localStorage getter 的异常。
+  const target = storage ?? window.localStorage;
+  const current = target.getItem(storageKey);
+  return { raw: current ?? target.getItem(legacyStorageKey), fromLegacy: current === null };
+}
+
+export function loadTodos(storage?: Storage): LoadResult {
   try {
-    const raw = storage.getItem(storageKey);
+    const { raw, fromLegacy } = readSaved(storage);
     if (raw === null) return { todos: [], notice: '', migrated: false };
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) throw new Error('Invalid list');
@@ -67,16 +75,17 @@ export function loadTodos(storage: Storage): LoadResult {
     return {
       todos,
       notice: dirty || duplicate ? '本地数据含无效或重复项，已跳过这些项。' : '',
-      migrated: migrated && !dirty && !duplicate,
+      migrated: (migrated || fromLegacy) && !dirty && !duplicate,
     };
   } catch {
     return { todos: [], notice: '本地数据无法恢复，本次从空列表开始。', migrated: false };
   }
 }
 
-export function saveTodos(storage: Storage, todos: readonly Todo[]): boolean {
+export function saveTodos(storage: Storage | undefined, todos: readonly Todo[]): boolean {
   try {
-    storage.setItem(storageKey, JSON.stringify(todos));
+    const target = storage ?? window.localStorage;
+    target.setItem(storageKey, JSON.stringify(todos));
     return true;
   } catch {
     return false;

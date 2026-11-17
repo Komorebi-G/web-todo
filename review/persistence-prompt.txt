@@ -1,0 +1,8 @@
+本轮生成与核对修复时整理的结构化约束：
+角色与目标：你是 React + TypeScript 助教。修复 persistence-original.txt 的双 Effect 持久化，并接入 W11 Todo V4.0。
+初始化：使用 useState 的惰性初始化安全读取，删除读取 Effect；只保留一个依赖 [todos] 的写入 Effect。第一次写入必须使用恢复后的状态，不得先写空数组。
+数据边界：主键固定为 todos；用 try-catch 处理非法 JSON、读取及写入失败，用 Array.isArray 排除非数组，并保留原有逐项校验、重复 ID 处理和旧 UUID 迁移。仅在新键不存在时回读 web-w07-todos，不删旧键。
+生命周期：保留 StrictMode，解释初始化器与 Effect 在开发环境的重复执行。同步 getItem/setItem 不添加无意义清理，不用 useRef 跳过首轮或关闭检查掩盖错误。
+业务约束：不改增删改、trim、空白拦截、完成状态往返、取消编辑与筛选；不使用 any，不调低 lint 规则。主题 Context 与任务数据独立。
+验证：预置 [{"id":1,"text":"测试任务","completed":false}]，对比修复前后的首轮读写顺序，检查刷新后任务及 JSON；再验证非法 JSON、非数组、存储失败、旧键迁移及实际 UI 业务操作。
+交付：列出核心差异，按依赖、生命周期、数据正确性三层审查，依据实际结果给出接受或修改的决定。

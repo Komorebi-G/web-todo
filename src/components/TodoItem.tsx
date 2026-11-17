@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Todo } from '../todo';
+import { useTheme } from '../context/ThemeContext';
 
 export interface TodoItemProps {
   todo: Readonly<Todo>;
@@ -10,6 +11,7 @@ export interface TodoItemProps {
 }
 
 export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+  const { theme } = useTheme();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);
   const [error, setError] = useState('');
@@ -30,7 +32,7 @@ export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemP
   }
 
   return (
-    <li className={`todo-item${todo.completed ? ' is-completed' : ''}`}>
+    <li className={`todo-item theme-${theme}${todo.completed ? ' is-completed' : ''}`}>
       {editing ? (
         <form className="todo-edit-form" onSubmit={saveEdit}>
           <label htmlFor={`edit-${todo.id}`}>编辑待办</label>

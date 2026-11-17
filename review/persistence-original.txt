@@ -1,0 +1,11 @@
+// 教师 W12 模板中的原始靶子，不是正式应用入口。
+function TodoApp() {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  useEffect(() => {
+    const saved = localStorage.getItem('todos');
+    if (saved) setTodos(JSON.parse(saved));
+  }, []);
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+}

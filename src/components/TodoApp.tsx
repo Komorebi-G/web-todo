@@ -4,6 +4,7 @@ import type { Todo } from '../todo';
 import { loadTodos, saveTodos } from '../storage';
 import TodoForm from './TodoForm';
 import TodoList from './TodoList';
+import ThemeToggle from './ThemeToggle';
 
 type Filter = 'all' | 'active' | 'completed';
 const filters: { value: Filter; label: string }[] = [
@@ -13,14 +14,14 @@ const filters: { value: Filter; label: string }[] = [
 ];
 
 export default function TodoApp() {
-  const [loaded] = useState(() => loadTodos(localStorage));
+  const [loaded] = useState(() => loadTodos());
   const [todos, setTodos] = useState<Todo[]>(loaded.todos);
   const [filter, setFilter] = useState<Filter>('all');
   const [saveFailed, setSaveFailed] = useState(false);
 
   // 外部存储同步放在 Effect 中，更新函数只负责计算下一份 State。
   useEffect(() => {
-    setSaveFailed(!saveTodos(localStorage, todos));
+    setSaveFailed(!saveTodos(undefined, todos));
     if (import.meta.env.DEV) console.log('[todos]', JSON.stringify(todos));
   }, [todos]);
 
@@ -46,7 +47,7 @@ export default function TodoApp() {
     <section className="todo-panel" aria-labelledby="todo-title">
       <div className="todo-heading">
         <h2 id="todo-title">学习待办</h2>
-        <span className="meta">V4.0 · React</span>
+        <ThemeToggle />
       </div>
       <p className="meta">把下一件事记下来，任务保存在当前浏览器。</p>
       <TodoForm onAdd={handleAdd} />
