@@ -1,6 +1,6 @@
 {
-  "name": "web-todo-w12",
-  "version": "4.0.0",
+  "name": "web-todo-w13",
+  "version": "4.0.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,8 @@
     "test": "vitest run",
     "lint": "eslint src/ --max-warnings 3",
     "format": "prettier --write src tests index.html style.css package.json tsconfig.json vite.config.ts .eslintrc.cjs .prettierrc.json",
-    "format:check": "prettier --check src tests index.html style.css package.json tsconfig.json vite.config.ts .eslintrc.cjs .prettierrc.json"
+    "format:check": "prettier --check src tests index.html style.css package.json tsconfig.json vite.config.ts .eslintrc.cjs .prettierrc.json",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
@@ -27,6 +28,7 @@
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
   }
 }

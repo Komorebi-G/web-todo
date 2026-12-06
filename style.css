@@ -312,3 +312,38 @@ input:focus-visible {
 .theme-toggle:hover {
   background: var(--tint);
 }
+
+.site-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.site-bar-inner {
+  max-width: 1000px;
+  margin: auto;
+  padding: 14px clamp(16px, 3vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-bar nav {
+  display: flex;
+  gap: 8px;
+}
+.site-bar a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.site-bar a[aria-current='page'] {
+  background: var(--tint);
+  font-weight: 700;
+  box-shadow: inset 0 -2px var(--accent);
+}
+.missing-page {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: clamp(24px, 5vw, 56px);
+  overflow-wrap: anywhere;
+}

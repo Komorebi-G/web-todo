@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { addTodo, deleteTodo, editTodo, toggleTodo } from '../todo';
 import type { Todo } from '../todo';
 import { loadTodos, saveTodos } from '../storage';
-import TodoForm from './TodoForm';
-import TodoList from './TodoList';
-import ThemeToggle from './ThemeToggle';
+import TodoForm from '../components/TodoForm';
+import TodoList from '../components/TodoList';
 
 type Filter = 'all' | 'active' | 'completed';
 const filters: { value: Filter; label: string }[] = [
@@ -13,7 +12,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'completed', label: '已完成' },
 ];
 
-export default function TodoApp() {
+export default function TodoPage() {
   const [loaded] = useState(() => loadTodos());
   const [todos, setTodos] = useState<Todo[]>(loaded.todos);
   const [filter, setFilter] = useState<Filter>('all');
@@ -46,8 +45,7 @@ export default function TodoApp() {
   return (
     <section className="todo-panel" aria-labelledby="todo-title">
       <div className="todo-heading">
-        <h2 id="todo-title">学习待办</h2>
-        <ThemeToggle />
+        <h1 id="todo-title">学习待办</h1>
       </div>
       <p className="meta">把下一件事记下来，任务保存在当前浏览器。</p>
       <TodoForm onAdd={handleAdd} />
