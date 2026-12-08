@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { loadTodos, saveTodos } from '../storage';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
@@ -23,9 +23,10 @@ export default function TodoPage() {
     if (import.meta.env.DEV) console.log('[todos]', JSON.stringify(todos));
   }, [todos]);
 
-  const visibleTodos = todos.filter((todo) =>
-    filter === 'all' ? true : filter === 'completed' ? todo.completed : !todo.completed,
-  );
+  const visibleTodos = useMemo(() => {
+    if (filter === 'all') return todos;
+    return todos.filter((todo) => todo.completed === (filter === 'completed'));
+  }, [todos, filter]);
   const completedCount = todos.filter((todo) => todo.completed).length;
 
   return (

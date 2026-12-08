@@ -1,25 +1,25 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { addTodo, deleteTodo, editTodo, toggleTodo } from '../todo';
 import type { Todo } from '../todo';
 
 export function useTodos(initialTodos: readonly Todo[] = []) {
   const [todos, setTodos] = useState(initialTodos);
 
-  function handleAdd(text: string) {
+  const handleAdd = useCallback((text: string) => {
     setTodos((previous) => addTodo(previous, text));
-  }
+  }, []);
 
-  function handleToggle(id: number) {
+  const handleToggle = useCallback((id: number) => {
     setTodos((previous) => toggleTodo(previous, id));
-  }
+  }, []);
 
-  function handleRemove(id: number) {
+  const handleRemove = useCallback((id: number) => {
     setTodos((previous) => deleteTodo(previous, id));
-  }
+  }, []);
 
-  function handleEdit(id: number, text: string) {
+  const handleEdit = useCallback((id: number, text: string) => {
     setTodos((previous) => editTodo(previous, id, text));
-  }
+  }, []);
 
   return {
     todos,

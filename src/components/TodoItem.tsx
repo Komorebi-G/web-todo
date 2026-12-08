@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Todo } from '../todo';
 import { useTheme } from '../context/ThemeContext';
@@ -10,7 +10,7 @@ export interface TodoItemProps {
   onEdit: (id: number, text: string) => void;
 }
 
-export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
   if (import.meta.env.DEV && import.meta.env.VITE_TRACE_TODO_RENDER === '1') {
     console.log('[TodoItem render]', todo.id, todo.text);
   }
@@ -94,3 +94,5 @@ export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemP
     </li>
   );
 }
+
+export default memo(TodoItem);
