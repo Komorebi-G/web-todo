@@ -3,6 +3,7 @@ import { useTheme } from './context/ThemeContext';
 import ThemeToggle from './components/ThemeToggle';
 import HomePage from './pages/HomePage';
 import TodoPage from './pages/TodoPage';
+import ArchivePage from './pages/ArchivePage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -19,6 +20,9 @@ export default function App() {
               <NavLink to="/todos" end>
                 学习待办
               </NavLink>
+              <NavLink to="/archive" end>
+                归档演示
+              </NavLink>
             </nav>
             <ThemeToggle />
           </div>
@@ -27,6 +31,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/todos" element={<TodoPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

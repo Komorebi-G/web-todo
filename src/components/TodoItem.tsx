@@ -11,6 +11,9 @@ export interface TodoItemProps {
 }
 
 export default function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+  if (import.meta.env.DEV && import.meta.env.VITE_TRACE_TODO_RENDER === '1') {
+    console.log('[TodoItem render]', todo.id, todo.text);
+  }
   const { theme } = useTheme();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);

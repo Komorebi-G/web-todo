@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { addTodo, deleteTodo, editTodo, toggleTodo } from '../todo';
-import type { Todo } from '../todo';
 import { loadTodos, saveTodos } from '../storage';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
+import { useTodos } from '../hooks/useTodos';
 
 type Filter = 'all' | 'active' | 'completed';
 const filters: { value: Filter; label: string }[] = [
@@ -14,7 +13,7 @@ const filters: { value: Filter; label: string }[] = [
 
 export default function TodoPage() {
   const [loaded] = useState(() => loadTodos());
-  const [todos, setTodos] = useState<Todo[]>(loaded.todos);
+  const { todos, addTodo, toggleTodo, removeTodo, editTodo } = useTodos(loaded.todos);
   const [filter, setFilter] = useState<Filter>('all');
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -23,19 +22,6 @@ export default function TodoPage() {
     setSaveFailed(!saveTodos(undefined, todos));
     if (import.meta.env.DEV) console.log('[todos]', JSON.stringify(todos));
   }, [todos]);
-
-  function handleAdd(text: string) {
-    setTodos((prev) => addTodo(prev, text));
-  }
-  function handleToggle(id: number) {
-    setTodos((prev) => toggleTodo(prev, id));
-  }
-  function handleDelete(id: number) {
-    setTodos((prev) => deleteTodo(prev, id));
-  }
-  function handleEdit(id: number, text: string) {
-    setTodos((prev) => editTodo(prev, id, text));
-  }
 
   const visibleTodos = todos.filter((todo) =>
     filter === 'all' ? true : filter === 'completed' ? todo.completed : !todo.completed,
@@ -48,7 +34,7 @@ export default function TodoPage() {
         <h1 id="todo-title">学习待办</h1>
       </div>
       <p className="meta">把下一件事记下来，任务保存在当前浏览器。</p>
-      <TodoForm onAdd={handleAdd} />
+      <TodoForm onAdd={addTodo} />
       {(loaded.notice || saveFailed) && (
         <p role="status" className="meta">
           {saveFailed ? '本次更改未保存，请检查浏览器存储设置。' : loaded.notice}
@@ -75,9 +61,9 @@ export default function TodoPage() {
       </div>
       <TodoList
         todos={visibleTodos}
-        onToggle={handleToggle}
-        onDelete={handleDelete}
-        onEdit={handleEdit}
+        onToggle={toggleTodo}
+        onDelete={removeTodo}
+        onEdit={editTodo}
       />
       {visibleTodos.length === 0 && (
         <p id="empty-state" className="meta">
