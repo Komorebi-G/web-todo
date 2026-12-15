@@ -1,0 +1,5 @@
+[
+  { "id": 1, "text": "整理 React 课堂笔记", "completed": true },
+  { "id": 2, "text": "复习 Fetch 错误处理", "completed": false },
+  { "id": 3, "text": "检查部署后的路由刷新", "completed": false }
+]
