@@ -1,9 +1,9 @@
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
-import { useTodos } from '../hooks/useTodos';
+import { useArchive } from '../hooks/useArchive';
 
 export default function ArchivePage() {
-  const { todos, addTodo, toggleTodo, removeTodo, editTodo } = useTodos();
+  const { todos, addTodo, toggleTodo, removeTodo, editTodo } = useArchive();
 
   return (
     <section className="todo-panel" aria-labelledby="archive-title">

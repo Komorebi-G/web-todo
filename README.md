@@ -1,28 +1,45 @@
-# Web Todo V4.0 · W14
+# Web Todo V5.0 · W15
 
-在 W13 的 React + TypeScript 版本上抽出 `useTodos`，加入归档演示页，并优化待办项的重渲染。使用 Node.js 22 或 24 和 npm。
+[打开学习待办](https://komorebi-g.github.io/web-todo/todos/)
+
+在 V4.0 的页面和组件上增加 Fetch 请求、取消、独立重试与防重复提交。首页、明暗主题和独立的归档演示仍保留。归档页用内存，离开页面即清空。
+
+## 运行与检查
+
+使用 Node.js 22 或 24。在项目根目录执行以下命令。
 
 ```sh
 npm ci
-npx tsc --noEmit
+npm run dev
+```
+
+在终端提示的地址后加上 `/todos`。本地开发与生产预览使用同源 HTTP Mock，数据保存在当前 Vite 服务进程中。重新启动服务恢复初始三条任务。
+
+```sh
+npm run lint
+npm run typecheck
+npm run format:check
 npm test
 npm run build
 npm run preview
 ```
 
-按终端给出的地址打开生产预览。修改源码后重新构建，再刷新预览页。开发时可用 `npm run dev`，格式与静态检查分别用 `npm run format:check` 和 `npm run lint`。
+## 接口
 
-| 地址 | 页面 | 核对方法 |
-| --- | --- | --- |
-| `/` | HomePage | 简历中的课程项目链接进入待办页 |
-| `/todos` | TodoPage | 添加两项、勾选一项，切页再返回或刷新，检查文本与勾选状态 |
-| `/archive` | ArchivePage | 待办页添加任务 A，归档页添加任务 B，检查两页列表各自独立 |
-| `/lab/missing` 等未知地址 | NotFoundPage | 显示当前路径，可返回首页 |
+| 请求 | 结果 |
+| --- | --- |
+| GET /api/todos | 任务数组，可加 ?filter=active 或 ?filter=completed |
+| GET /api/stats | 全部任务的 total 和 completed |
+| POST /api/todos | 提交 text 后返回 201 和新任务。同一个 Idempotency-Key 与相同文本重试，返回原结果 |
+| PUT /api/todos/:id | 提交 text 和 completed 后返回完整任务 |
+| DELETE /api/todos/:id | 成功返回 204，无响应体 |
 
-两个页面各自调用 `useTodos`，复用操作函数、表单、列表和单项组件。TodoPage 负责 `todos` 的本地存储，切页返回或整页刷新后会恢复任务。ArchivePage 使用内存列表，离开该路由后清空。主题仍由入口的 ThemeProvider 管理，能跨路由切换。
+`src/api/todos.ts` 区分网络、HTTP、解析和业务错误。两个 Hook 各自调用 useRequest，清理时取消旧请求。新增操作以 add 加锁，修改和删除按任务 ID 互斥。提交失败后保留输入，同一次操作以相同内容重试会复用请求键。Mock 只保存最近 100 个键，切页会丢弃表单里的重试键。
 
-用 `VITE_TRACE_TODO_RENDER=1 npm run dev` 打开待办项渲染日志。在列表已有任务时，输入草稿、改变筛选、勾选和提交，再查看控制台的 `[TodoItem render]` 行。开发环境的 StrictMode 会重复调用渲染函数，日志用于比较同一条件下的调用次数。
+## 部署
 
-单页应用部署到静态服务器时，页面地址需要回退到 `index.html`。
+`npm run build:pages` 生成发布到 GitHub Pages 的 dist 目录，发布分支为 gh-pages。Vite 的 base 和 BrowserRouter 的 basename 对应 /web-todo/。构建脚本给 todos、archive 生成入口副本，404.html 为未知前端路由提供 SPA 入口。
 
-`tests/` 保留 27 项业务和存储测试。`review/` 保留 W12 的独立持久化审查示例。
+开发时 VITE_API_URL 为空，Vite 在页面回退之前接管 /api/。Pages 构建从 .env.pages 读取 /web-todo，所以完整接口路径为 /web-todo/api/todos 和 /web-todo/api/stats。它是公开的构建变量。更换真实后端时，指定对应的 API 站点基址并重新构建。
+
+GitHub Pages 提供静态托管。用支持 Service Worker 的浏览器通过 HTTPS 打开待办页，首次加载会注册同目录的 mock-worker.js。它和本地 HTTP 服务使用相同的 public/mock-api.js，按浏览器在 Cache Storage 保存演示数据。首次直接访问未受 Worker 控制的静态 API 目录只能读取种子快照。独立 HTTP 客户端测试写入请使用本地服务。

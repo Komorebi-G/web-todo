@@ -9,7 +9,7 @@ import NotFoundPage from './pages/NotFoundPage';
 export default function App() {
   const { theme } = useTheme();
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="app-shell" data-theme={theme}>
         <header className="site-bar">
           <div className="site-bar-inner">

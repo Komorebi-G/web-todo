@@ -1,16 +1,18 @@
 {
-  "name": "web-todo-w14",
-  "version": "4.0.0",
+  "name": "web-todo-w15",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build",
     "test": "vitest run",
-    "lint": "eslint src/ --max-warnings 3",
+    "lint": "eslint src/ --max-warnings 0",
     "format": "prettier --write src tests index.html style.css package.json tsconfig.json vite.config.ts .eslintrc.cjs .prettierrc.json",
     "format:check": "prettier --check src tests index.html style.css package.json tsconfig.json vite.config.ts .eslintrc.cjs .prettierrc.json",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:pages": "vite build --mode pages && node mock/pages.mjs"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

@@ -1,74 +1,98 @@
-import { useEffect, useMemo, useState } from 'react';
-import { loadTodos, saveTodos } from '../storage';
+import { useSearchParams } from 'react-router-dom';
+import type { Filter } from '../api/todos';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
+import { useStats } from '../hooks/useStats';
 import { useTodos } from '../hooks/useTodos';
 
-type Filter = 'all' | 'active' | 'completed';
 const filters: { value: Filter; label: string }[] = [
   { value: 'all', label: '全部' },
   { value: 'active', label: '未完成' },
   { value: 'completed', label: '已完成' },
 ];
 
+function Progress({ stats }: { stats: ReturnType<typeof useStats> }) {
+  if (stats.error)
+    return (
+      <div className="request-error" role="alert">
+        统计暂不可用 · {stats.error}
+        <button type="button" onClick={stats.retry}>
+          重试统计
+        </button>
+      </div>
+    );
+  if (stats.loading || !stats.data)
+    return (
+      <span className="meta" role="status">
+        正在读取统计…
+      </span>
+    );
+  const { completed, total } = stats.data;
+  return (
+    <div className="stats">
+      <progress value={completed} max={total || 1} aria-label="总体完成进度" />
+      <span>
+        已完成 {completed} / {total} 项
+      </span>
+    </div>
+  );
+}
+
 export default function TodoPage() {
-  const [loaded] = useState(() => loadTodos());
-  const { todos, addTodo, toggleTodo, removeTodo, editTodo } = useTodos(loaded.todos);
-  const [filter, setFilter] = useState<Filter>('all');
-  const [saveFailed, setSaveFailed] = useState(false);
-
-  // 外部存储同步放在 Effect 中，更新函数只负责计算下一份 State。
-  useEffect(() => {
-    setSaveFailed(!saveTodos(undefined, todos));
-    if (import.meta.env.DEV) console.log('[todos]', JSON.stringify(todos));
-  }, [todos]);
-
-  const visibleTodos = useMemo(() => {
-    if (filter === 'all') return todos;
-    return todos.filter((todo) => todo.completed === (filter === 'completed'));
-  }, [todos, filter]);
-  const completedCount = todos.filter((todo) => todo.completed).length;
+  const [params, setParams] = useSearchParams();
+  const filter = filters.find((f) => f.value === params.get('filter')) ?? filters[0];
+  const stats = useStats();
+  const { list, todos, pending, errors, addTodo, toggleTodo, removeTodo, editTodo } = useTodos(
+    filter.value,
+    stats.retry,
+  );
 
   return (
-    <section className="todo-panel" aria-labelledby="todo-title">
+    <section className="todo-panel study" aria-labelledby="todo-title">
       <div className="todo-heading">
         <h1 id="todo-title">学习待办</h1>
+        <Progress stats={stats} />
       </div>
-      <p className="meta">把下一件事记下来，任务保存在当前浏览器。</p>
-      <TodoForm onAdd={addTodo} />
-      {(loaded.notice || saveFailed) && (
-        <p role="status" className="meta">
-          {saveFailed ? '本次更改未保存，请检查浏览器存储设置。' : loaded.notice}
-        </p>
-      )}
-      <div id="todo-filters" role="group" aria-label="筛选待办">
-        {filters.map(({ value, label }) => (
-          <button
-            key={value}
-            className="filter-button"
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <TodoForm onAdd={addTodo} submitting={pending.has('add')} failure={errors.get('add')} />
       <div className="todo-summary">
-        <h3>待办列表</h3>
-        <span id="todo-count" className="meta">
-          共 {todos.length} 项 · 未完成 {todos.length - completedCount} · 已完成 {completedCount}
-        </span>
+        <div id="todo-filters" role="group" aria-label="筛选待办">
+          {filters.map(({ value, label }) => (
+            <button
+              key={value}
+              className="filter-button"
+              type="button"
+              aria-pressed={filter.value === value}
+              onClick={() => setParams(value === 'all' ? {} : { filter: value })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {!list.loading && !list.error && <span className="meta">共 {todos.length} 项</span>}
       </div>
-      <TodoList
-        todos={visibleTodos}
-        onToggle={toggleTodo}
-        onDelete={removeTodo}
-        onEdit={editTodo}
-      />
-      {visibleTodos.length === 0 && (
+      {list.loading ? (
+        <p className="loading" role="status">
+          正在加载{filter.label}任务…
+        </p>
+      ) : list.error ? (
+        <div className="request-error" role="alert">
+          列表加载失败 · {list.error}
+          <button type="button" onClick={list.retry}>
+            重试列表
+          </button>
+        </div>
+      ) : todos.length ? (
+        <TodoList
+          todos={todos}
+          onToggle={toggleTodo}
+          onDelete={removeTodo}
+          onEdit={editTodo}
+          pending={pending}
+          errors={errors}
+        />
+      ) : (
         <p id="empty-state" className="meta">
-          {todos.length === 0 ? '还没有待办，先添加一件事。' : '当前筛选下没有任务。'}
+          当前筛选下没有任务。
         </p>
       )}
     </section>
